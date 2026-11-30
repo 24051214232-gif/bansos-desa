@@ -1,0 +1,19 @@
+# Laravel
+api/vendor/
+api/.env
+api/database/*.sqlite
+
+# Flutter
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/build/
+frontend/.idea/
+frontend/pubspec.lock
+
+# Umum
+.DS_Store
+*.log
+.idea/
+.vscode/
