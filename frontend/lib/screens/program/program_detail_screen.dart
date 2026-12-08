@@ -24,7 +24,7 @@ class ProgramDetailScreen extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: const TextStyle(color: Colors.black54)),
+            child: Text(label, style: const TextStyle(color: Colors.white70)),
           ),
           Expanded(child: Text(value)),
         ],

@@ -73,95 +73,89 @@ class _HomeScreenState extends State<HomeScreen> {
     if (ok && mounted) context.read<AuthProvider>().logout();
   }
 
-  Widget _decoCircle(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: 0.06),
-      ),
+  Widget _navbar() {
+    return Row(
+      children: [
+        const RingIcon(icon: Icons.volunteer_activism, size: 40),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'SiBansos ', style: AppText.heading(size: 19)),
+                TextSpan(
+                  text: 'Desa',
+                  style: AppText.heading(size: 19, color: AppColors.accent),
+                ),
+              ],
+            ),
+          ),
+        ),
+        FilledButton.icon(
+          onPressed: _logout,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+          ),
+          icon: const Icon(Icons.logout, size: 20),
+          label: const Text('Keluar'),
+        ),
+      ],
     );
   }
 
-  Widget _header(AuthProvider auth) {
-    final top = MediaQuery.of(context).padding.top;
-
+  Widget _hero(AuthProvider auth) {
     return Container(
+      width: double.infinity,
       clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppColors.hero,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
       ),
       child: Stack(
         children: [
-          Positioned(top: -50, right: -40, child: _decoCircle(180)),
-          Positioned(bottom: -70, left: -30, child: _decoCircle(180)),
+          const Positioned(top: -50, right: -40, child: LeafBlob(size: 190)),
+          const Positioned(
+              bottom: -70, right: 40, child: LeafBlob(size: 170, opacity: 0.1)),
+          const Positioned(
+            right: 18,
+            bottom: 14,
+            child: Icon(Icons.eco, size: 72, color: Color(0x442F7D4F)),
+          ),
           Padding(
-            padding: EdgeInsets.fromLTRB(20, top + 16, 12, 28),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Text(
+                  'Selamat datang,',
+                  style: TextStyle(color: AppColors.muted, fontSize: 16),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  auth.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.heading(size: 32),
+                ),
+                const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.gold,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.accent, width: 1.4),
                   ),
-                  child: CircleAvatar(
-                    radius: 27,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      auth.isAdmin ? Icons.admin_panel_settings : Icons.person,
-                      size: 30,
-                      color: AppColors.primary,
+                  child: Text(
+                    auth.isAdmin ? 'ADMIN DESA' : 'WARGA',
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Selamat datang,',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        auth.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.serif(size: 22, color: Colors.white),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border:
-                              Border.all(color: AppColors.gold, width: 1.2),
-                        ),
-                        child: Text(
-                          auth.isAdmin ? 'ADMIN DESA' : 'WARGA',
-                          style: const TextStyle(
-                            color: AppColors.gold,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Keluar',
-                  icon: const Icon(Icons.logout, color: Colors.white),
-                  onPressed: _logout,
                 ),
               ],
             ),
@@ -182,12 +176,12 @@ class _HomeScreenState extends State<HomeScreen> {
           _summaryKey.currentState?.load();
         },
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              RingIcon(icon: m.icon, size: 52),
-              const SizedBox(height: 10),
+              RingIcon(icon: m.icon, size: 60),
+              const SizedBox(height: 12),
               Text(
                 m.label,
                 textAlign: TextAlign.center,
@@ -195,8 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
-                  color: AppColors.primary,
+                  fontSize: 15,
+                  color: AppColors.text,
                 ),
               ),
             ],
@@ -212,34 +206,32 @@ class _HomeScreenState extends State<HomeScreen> {
     final menus = _menus(auth.isAdmin);
 
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: () async => _summaryKey.currentState?.load(),
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _header(auth),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DashboardSummary(key: _summaryKey, isAdmin: auth.isAdmin),
-                  const SizedBox(height: 24),
-                  const SectionTitle('Menu'),
-                  const SizedBox(height: 14),
-                  GridView.count(
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.95,
-                    children: [for (final m in menus) _menuTile(m)],
-                  ),
-                ],
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async => _summaryKey.currentState?.load(),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _navbar(),
+              const SizedBox(height: 18),
+              _hero(auth),
+              const SizedBox(height: 28),
+              DashboardSummary(key: _summaryKey, isAdmin: auth.isAdmin),
+              const SizedBox(height: 28),
+              const SectionTitle('Menu'),
+              const SizedBox(height: 18),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.05,
+                children: [for (final m in menus) _menuTile(m)],
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );

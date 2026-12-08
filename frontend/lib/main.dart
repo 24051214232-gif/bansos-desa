@@ -25,6 +25,12 @@ class SiBansosApp extends StatelessWidget {
         title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
+                builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.1),
+          ),
+          child: child!,
+        ),
         home: const AuthGate(),
       ),
     );

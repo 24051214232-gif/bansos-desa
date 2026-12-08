@@ -89,7 +89,7 @@ class _PengajuanFormScreenState extends State<PengajuanFormScreen> {
                 const Text(
                   'Data diri Anda akan diverifikasi oleh perangkat desa. '
                   'Pastikan Data Diri sudah terisi dengan benar.',
-                  style: TextStyle(color: Colors.black54),
+                  style: TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(

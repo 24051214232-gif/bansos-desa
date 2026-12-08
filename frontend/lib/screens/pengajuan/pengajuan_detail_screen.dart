@@ -163,7 +163,7 @@ class _PengajuanDetailScreenState extends State<PengajuanDetailScreen> {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: const TextStyle(color: Colors.black54)),
+            child: Text(label, style: const TextStyle(color: Colors.white70)),
           ),
           Expanded(child: Text(value)),
         ],
@@ -250,7 +250,7 @@ class _PengajuanDetailScreenState extends State<PengajuanDetailScreen> {
                   icon: const Icon(Icons.close),
                   label: const Text('Tolak'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade700,
+                    foregroundColor: Colors.red.shade300,
                   ),
                 ),
               ),

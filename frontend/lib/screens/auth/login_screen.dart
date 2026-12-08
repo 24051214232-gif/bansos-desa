@@ -38,21 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Widget _circle(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: 0.06),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final loading = context.watch<AuthProvider>().loading;
-    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       body: Container(
@@ -61,8 +49,19 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: const BoxDecoration(gradient: AppColors.hero),
         child: Stack(
           children: [
-            Positioned(top: -70, right: -70, child: _circle(240)),
-            Positioned(bottom: -90, left: -70, child: _circle(280)),
+            const Positioned(top: -80, right: -80, child: LeafBlob(size: 260)),
+            const Positioned(
+                bottom: -100, left: -80, child: LeafBlob(size: 300)),
+            const Positioned(
+              top: 70,
+              left: 24,
+              child: Icon(Icons.eco, size: 54, color: Color(0x332F7D4F)),
+            ),
+            const Positioned(
+              bottom: 60,
+              right: 28,
+              child: Icon(Icons.spa, size: 64, color: Color(0x332F7D4F)),
+            ),
             SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -73,61 +72,45 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: AppColors.gold, width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.volunteer_activism,
-                              size: 46,
-                              color: AppColors.primary,
-                            ),
+                        const Center(
+                          child: RingIcon(
+                            icon: Icons.volunteer_activism,
+                            size: 84,
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 20),
                         Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
                                 text: 'SiBansos ',
-                                style: AppText.serif(
-                                    size: 34, color: Colors.white),
+                                style: AppText.heading(size: 36),
                               ),
                               TextSpan(
                                 text: 'Desa',
-                                style: AppText.serif(
-                                    size: 34, color: AppColors.gold),
+                                style: AppText.heading(
+                                    size: 36, color: AppColors.accent),
                               ),
                             ],
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
+                        const SizedBox(height: 8),
+                        const Text(
                           'Administrasi dan Distribusi Bantuan Sosial Desa',
                           textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.85),
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 15,
+                            height: 1.4,
                           ),
                         ),
                         const SizedBox(height: 28),
                         Card(
-                          elevation: 8,
-                          shadowColor: Colors.black45,
+                          color: const Color(0xE6121A16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: AppColors.border),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(24),
@@ -136,20 +119,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: SectionTitle('Masuk'),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
+                                  const SectionTitle('Masuk'),
+                                  const SizedBox(height: 10),
+                                  const Text(
                                     'Silakan masuk untuk melanjutkan',
-                                    style: textTheme.bodyMedium
-                                        ?.copyWith(color: Colors.black54),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: AppColors.muted),
                                   ),
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: 22),
                                   TextFormField(
                                     controller: _emailCtrl,
                                     keyboardType: TextInputType.emailAddress,
+                                    style: const TextStyle(fontSize: 17),
                                     decoration: const InputDecoration(
                                       labelText: 'Email',
                                       prefixIcon: Icon(Icons.email_outlined),
@@ -168,6 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   TextFormField(
                                     controller: _passwordCtrl,
                                     obscureText: _obscure,
+                                    style: const TextStyle(fontSize: 17),
                                     decoration: InputDecoration(
                                       labelText: 'Password',
                                       prefixIcon:
@@ -187,16 +169,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                   const SizedBox(height: 24),
                                   FilledButton(
                                     onPressed: loading ? null : _submit,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.gold,
-                                      foregroundColor: AppColors.ink,
-                                    ),
                                     child: loading
                                         ? const SizedBox(
-                                            height: 20,
-                                            width: 20,
+                                            height: 22,
+                                            width: 22,
                                             child: CircularProgressIndicator(
-                                                strokeWidth: 2),
+                                              strokeWidth: 2.5,
+                                              color: AppColors.accentDark,
+                                            ),
                                           )
                                         : const Text('Masuk'),
                                   ),
@@ -206,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        TextButton(
+                        OutlinedButton(
                           onPressed: loading
                               ? null
                               : () => Navigator.of(context).push(
@@ -214,12 +194,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       builder: (_) => const RegisterScreen(),
                                     ),
                                   ),
-                          style: TextButton.styleFrom(
-                              foregroundColor: Colors.white),
                           child: const Text(
-                            'Belum punya akun? Daftar sebagai warga',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
+                              'Belum punya akun? Daftar sebagai warga'),
                         ),
                       ],
                     ),

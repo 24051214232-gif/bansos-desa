@@ -78,7 +78,7 @@ class _PenerimaDetailScreenState extends State<PenerimaDetailScreen> {
         children: [
           SizedBox(
             width: 100,
-            child: Text(label, style: const TextStyle(color: Colors.black54)),
+            child: Text(label, style: const TextStyle(color: Colors.white70)),
           ),
           Expanded(child: Text(value)),
         ],

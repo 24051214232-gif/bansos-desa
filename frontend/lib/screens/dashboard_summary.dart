@@ -95,9 +95,13 @@ class DashboardSummaryState extends State<DashboardSummary> {
       children: [
         if (!widget.isAdmin && d['data_diri_lengkap'] == false)
           Card(
-            color: Colors.amber.shade100,
+            color: AppColors.accent.withValues(alpha: 0.12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.accent, width: 1.2),
+            ),
             child: const ListTile(
-              leading: Icon(Icons.info_outline),
+              leading: Icon(Icons.info_outline, color: AppColors.accent),
               title: Text('Data diri belum lengkap'),
               subtitle: Text(
                   'Lengkapi menu Data Diri agar dapat mengajukan bantuan.'),
@@ -106,17 +110,20 @@ class DashboardSummaryState extends State<DashboardSummary> {
         if (!widget.isAdmin && d['data_diri_lengkap'] == false)
           const SizedBox(height: 16),
         const SectionTitle('Ringkasan'),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 2.2,
-          children: [for (final s in stats) _StatCard(stat: s)],
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.7,
+          children: [
+            for (var i = 0; i < stats.length; i++)
+              _StatCard(stat: stats[i], highlight: i == 0),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         _jadwalCard(context),
       ],
     );
@@ -135,7 +142,7 @@ class DashboardSummaryState extends State<DashboardSummary> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -143,7 +150,7 @@ class DashboardSummaryState extends State<DashboardSummary> {
               widget.isAdmin
                   ? 'Jadwal distribusi mendatang'
                   : 'Jadwal pengambilan berikutnya',
-              style: AppText.serif(size: 16),
+              style: AppText.heading(size: 17),
             ),
             const SizedBox(height: 4),
             if (list.isEmpty)
@@ -156,7 +163,7 @@ class DashboardSummaryState extends State<DashboardSummary> {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event, color: AppColors.primary),
+                  leading: const Icon(Icons.event, color: AppColors.accent),
                   title: Text(str((j['program'] as Map?)?['nama'])),
                   subtitle: Text(
                       '${formatTanggal(j['tanggal'])} · ${formatJam(j['jam_mulai'])} WIB · ${str(j['lokasi'])}'),
@@ -179,33 +186,50 @@ class _Stat {
 
 class _StatCard extends StatelessWidget {
   final _Stat stat;
+  final bool highlight;
 
-  const _StatCard({required this.stat});
+  const _StatCard({required this.stat, this.highlight = false});
 
   @override
   Widget build(BuildContext context) {
+    final fg = highlight ? AppColors.accentDark : AppColors.text;
+    final sub = highlight ? const Color(0xFF3D2A00) : AppColors.muted;
+
     return Card(
-      margin: EdgeInsets.zero,
+      color: highlight ? AppColors.accent : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: highlight ? AppColors.accent : AppColors.border,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            RingIcon(icon: stat.icon, size: 40),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    str(stat.value, '0'),
-                    style: AppText.serif(size: 22),
-                  ),
-                  Text(stat.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall),
-                ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  str(stat.value, '0'),
+                  style: AppText.heading(size: 30, color: fg),
+                ),
+                Icon(stat.icon,
+                    size: 26,
+                    color: highlight ? AppColors.accentDark : AppColors.accent),
+              ],
+            ),
+            Text(
+              stat.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: sub,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
               ),
             ),
           ],
