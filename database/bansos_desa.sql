@@ -33,6 +33,7 @@ CREATE TABLE users (
   no_hp       VARCHAR(20) NULL,
   role        ENUM('admin','warga') NOT NULL DEFAULT 'warga',
   warga_id    BIGINT UNSIGNED NULL,
+  foto        VARCHAR(255) NULL,
   created_at  TIMESTAMP NULL DEFAULT NULL,
   updated_at  TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (id),
