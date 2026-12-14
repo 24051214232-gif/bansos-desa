@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DistribusiController;
+use App\Http\Controllers\FotoProfilController;
 use App\Http\Controllers\JadwalDistribusiController;
 use App\Http\Controllers\PenerimaController;
 use App\Http\Controllers\PengajuanController;
@@ -20,11 +21,17 @@ use Illuminate\Support\Facades\Route;
 // Publik
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/foto/{filename}', [FotoProfilController::class, 'tampil'])
+    ->where('filename', '[A-Za-z0-9]+\.(jpg|jpeg|png|webp)');
 
 // Wajib login
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // ---- Foto profil (admin dan warga) ----
+    Route::post('/foto-profil', [FotoProfilController::class, 'simpan']);
+    Route::delete('/foto-profil', [FotoProfilController::class, 'hapus']);
 
     // ---- Program bantuan (dibaca admin dan warga) ----
     Route::get('/program-bantuan', [ProgramBantuanController::class, 'index']);

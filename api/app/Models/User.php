@@ -20,7 +20,10 @@ class User extends Authenticatable
         'no_hp',
         'role',
         'warga_id',
+        'foto',
     ];
+
+    protected $appends = ['foto_url'];
 
     protected $hidden = [
         'password',
@@ -31,6 +34,14 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Alamat publik foto profil (null jika belum ada foto).
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        return $this->foto ? url('/api/foto/'.$this->foto) : null;
     }
 
     public function isAdmin(): bool
