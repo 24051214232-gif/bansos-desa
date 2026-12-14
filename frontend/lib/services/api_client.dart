@@ -54,6 +54,29 @@ class ApiClient {
         ));
   }
 
+  /// Unggah satu berkas (multipart) ke endpoint POST.
+  Future<dynamic> postFile(
+    String path,
+    String field,
+    List<int> bytes,
+    String filename,
+  ) {
+    return _send(() async {
+      final request = http.MultipartRequest('POST', _uri(path))
+        ..headers.addAll({
+          'Accept': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        })
+        ..files.add(http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: filename,
+        ));
+      final streamed = await request.send();
+      return http.Response.fromStream(streamed);
+    });
+  }
+
   Future<dynamic> put(String path, [Map<String, dynamic>? body]) {
     return _send(() => http.put(
           _uri(path),

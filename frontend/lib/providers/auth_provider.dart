@@ -16,6 +16,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isAdmin => user?['role'] == 'admin';
   String get name => (user?['name'] ?? '').toString();
   String get email => (user?['email'] ?? '').toString();
+  String? get fotoUrl => user?['foto_url']?.toString();
 
   /// Dipanggil sekali saat aplikasi dibuka: pulihkan sesi dari token tersimpan.
   Future<void> init() async {
@@ -71,6 +72,19 @@ class AuthProvider extends ChangeNotifier {
       loading = false;
       notifyListeners();
     }
+  }
+
+  /// Unggah foto profil baru lalu perbarui data pengguna.
+  Future<void> ubahFoto(List<int> bytes, String filename) async {
+    final res = await _api.postFile('/foto-profil', 'foto', bytes, filename);
+    user = Map<String, dynamic>.from(res['data'] as Map);
+    notifyListeners();
+  }
+
+  Future<void> hapusFoto() async {
+    final res = await _api.delete('/foto-profil');
+    user = Map<String, dynamic>.from(res['data'] as Map);
+    notifyListeners();
   }
 
   Future<void> logout() async {

@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../config/app_theme.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_client.dart';
 import '../widgets/common.dart';
+import '../widgets/user_avatar.dart';
 import 'admin/warga_form_screen.dart';
 import 'admin/warga_list_screen.dart';
 import 'dashboard_summary.dart';
@@ -73,6 +77,114 @@ class _HomeScreenState extends State<HomeScreen> {
     if (ok && mounted) context.read<AuthProvider>().logout();
   }
 
+  Future<void> _pilihFoto(ImageSource source) async {
+    final auth = context.read<AuthProvider>();
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 800,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      await auth.ubahFoto(bytes, picked.name);
+      if (mounted) showSnack(context, 'Foto profil berhasil diperbarui.');
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } catch (_) {
+      if (mounted) showSnack(context, 'Foto tidak dapat dipilih.');
+    }
+  }
+
+  Future<void> _hapusFoto() async {
+    final auth = context.read<AuthProvider>();
+    try {
+      await auth.hapusFoto();
+      if (mounted) showSnack(context, 'Foto profil dihapus.');
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    }
+  }
+
+  void _menuFoto(bool adaFoto) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Pilih dari galeri'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pilihFoto(ImageSource.gallery);
+              },
+            ),
+            if (!kIsWeb)
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text('Ambil foto'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _pilihFoto(ImageSource.camera);
+                },
+              ),
+            if (adaFoto)
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                title: const Text('Hapus foto'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _hapusFoto();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _avatar(AuthProvider auth) {
+    final adaFoto = (auth.fotoUrl ?? '').isNotEmpty;
+    return Semantics(
+      button: true,
+      label: 'Ubah foto profil',
+      child: GestureDetector(
+        onTap: () => _menuFoto(adaFoto),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            UserAvatar(
+              url: auth.fotoUrl,
+              size: 84,
+              fallbackIcon:
+                  auth.isAdmin ? Icons.admin_panel_settings : Icons.person,
+            ),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.background, width: 2),
+                ),
+                child: const Icon(
+                  Icons.photo_camera,
+                  size: 16,
+                  color: AppColors.accentDark,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _navbar() {
     return Row(
       children: [
@@ -125,36 +237,45 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                const Text(
-                  'Selamat datang,',
-                  style: TextStyle(color: AppColors.muted, fontSize: 16),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  auth.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.heading(size: 32),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.accent, width: 1.4),
-                  ),
-                  child: Text(
-                    auth.isAdmin ? 'ADMIN DESA' : 'WARGA',
-                    style: const TextStyle(
-                      color: AppColors.accent,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1,
-                    ),
+                _avatar(auth),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Selamat datang,',
+                        style: TextStyle(color: AppColors.muted, fontSize: 15),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        auth.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.heading(size: 26),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border:
+                              Border.all(color: AppColors.accent, width: 1.4),
+                        ),
+                        child: Text(
+                          auth.isAdmin ? 'ADMIN DESA' : 'WARGA',
+                          style: const TextStyle(
+                            color: AppColors.accent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
